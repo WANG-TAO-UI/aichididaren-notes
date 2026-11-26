@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}页面不存在{% endblock %}
+
+{% block content %}
+<div class="container error-page">
+  <div class="code">404</div>
+  <h1>这页笔记可能被移走了</h1>
+  <p>地址可能有误，或者对应内容已被作者删除。</p>
+  <a class="btn btn-primary" href="{% url 'notes:home' %}">回到笔记广场</a>
+</div>
+{% endblock %}

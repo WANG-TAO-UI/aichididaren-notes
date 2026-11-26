@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}登录{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+  <div class="auth-wrap">
+    <aside class="auth-aside">
+      <div>
+        <p class="eyebrow">Study Notes</p>
+        <h2>一份好笔记，<br>能让知识多走一段路。</h2>
+        <p>把课堂上的推导、代码里的坑、复习时的顿悟，整理成可以被别人读懂的文字。</p>
+        <div class="auth-features">
+          <div><span>1</span> 富文本编辑器，支持标题、列表、代码与配图</div>
+          <div><span>2</span> 多对多标签，把零散笔记织成知识网</div>
+          <div><span>3</span> 收藏、点赞与讨论，让好内容被看见</div>
+        </div>
+      </div>
+      <p class="auth-quote">“写字是把想明白的事，再想一遍。”</p>
+    </aside>
+
+    <div class="auth-card">
+      <h1>欢迎回来</h1>
+      <p class="sub">登录后即可发布笔记、收藏与参与讨论。</p>
+
+      {% if error %}<div class="form-error"><span>!</span>{{ error }}</div>{% endif %}
+
+      <form class="auth-form" method="post">
+        {% csrf_token %}
+        <div class="auth-field">
+          <label for="username">用户名</label>
+          <input type="text" id="username" name="username" value="{{ username }}" placeholder="输入用户名" required autofocus>
+        </div>
+        <div class="auth-field">
+          <label for="password">密码</label>
+          <input type="password" id="password" name="password" placeholder="输入密码" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">登录</button>
+      </form>
+
+      <p class="auth-switch">还没有账号？<a href="{% url 'accounts:register' %}">注册一个</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

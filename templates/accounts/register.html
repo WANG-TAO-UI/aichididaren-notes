@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}注册{% endblock %}
+
+{% block content %}
+<div class="container auth-page">
+  <div class="auth-wrap">
+    <aside class="auth-aside">
+      <div>
+        <p class="eyebrow">Join Study Notes</p>
+        <h2>从第一篇笔记开始，<br>建立自己的知识地图。</h2>
+        <p>不用等「准备好」。先把今天听懂的那一个知识点写下来，剩下的会在整理中慢慢长出来。</p>
+        <div class="auth-features">
+          <div><span>✦</span> 发布富文本笔记与封面图</div>
+          <div><span>✦</span> 用标签归类，随时回看自己的知识脉络</div>
+          <div><span>✦</span> 收藏同学的好笔记，点赞与留言互动</div>
+        </div>
+      </div>
+      <p class="auth-quote">“学习不是收集，而是把东西连起来。”</p>
+    </aside>
+
+    <div class="auth-card">
+      <h1>创建账号</h1>
+      <p class="sub">注册后自动登录，立刻可以写笔记。</p>
+
+      {% if error %}<div class="form-error"><span>!</span>{{ error }}</div>{% endif %}
+
+      <form class="auth-form" method="post">
+        {% csrf_token %}
+        <div class="auth-field">
+          <label for="username">用户名</label>
+          <input type="text" id="username" name="username" value="{{ username }}" placeholder="2～20 个字符" required autofocus>
+        </div>
+        <div class="auth-field">
+          <label for="email">邮箱（可选）</label>
+          <input type="email" id="email" name="email" value="{{ email }}" placeholder="用于个人中心展示">
+        </div>
+        <div class="auth-field">
+          <label for="password">密码</label>
+          <input type="password" id="password" name="password" placeholder="至少 6 位" required>
+        </div>
+        <div class="auth-field">
+          <label for="password2">确认密码</label>
+          <input type="password" id="password2" name="password2" placeholder="再次输入密码" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">注册并登录</button>
+      </form>
+
+      <p class="auth-switch">已有账号？<a href="{% url 'accounts:login' %}">直接登录</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

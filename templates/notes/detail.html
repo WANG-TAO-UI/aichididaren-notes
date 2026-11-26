@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load note_extras %}
+
+{% block title %}{{ note.title }}{% endblock %}
+
+{% block content %}
+<div class="container article-hero">
+  <nav class="breadcrumb">
+    <a href="{% url 'notes:home' %}">笔记广场</a><span class="sep">/</span>
+    {% if note.tags.all %}<a href="{% url 'notes:home' %}?tag={{ note.tags.first.id }}">{{ note.tags.first.name }}</a><span class="sep">/</span>{% endif %}
+    <span>{{ note.title|truncatechars:22 }}</span>
+  </nav>
+
+  <div class="article-layout">
+    <article class="article">
+      <header class="article-head">
+        <div class="article-tags">
+          {% for tag in note.tags.all %}
+            <a href="{% url 'notes:home' %}?tag={{ tag.id }}"># {{ tag.name }}</a>
+          {% endfor %}
+        </div>
+        <h1 class="article-title">{{ note.title }}</h1>
+        <div class="article-meta">
+          <span class="avatar" style="background:{{ note.author.username|avatar_color }}">{{ note.author.username|first_char }}</span>
+          <div class="author-block">
+            <strong>{{ note.author.username }}</strong>
+            <span>{{ note.author.date_joined|date:"Y年n月" }} 加入 · {{ note.author.notes.count }} 篇笔记</span>
+          </div>
+          <span class="meta-sep"></span>
+          <div class="meta-info">
+            <span>{{ note.created|date:"Y年n月j日 H:i" }}</span>
+            <span>{{ note.word_count }} 字</span>
+            <span>{{ note.views }} 次浏览</span>
+          </div>
+          {% if can_manage %}
+            <div class="owner-actions">
+              <a href="{% url 'notes:note_edit' note.pk %}">编辑</a>
+              <form method="post" action="{% url 'notes:note_delete' note.pk %}" data-confirm="确定删除这篇笔记吗？此操作不可恢复。">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'notes:my_notes' %}">
+                <button type="submit" class="danger">删除</button>
+              </form>
+            </div>
+          {% endif %}
+        </div>
+      </header>
+
+      {% if note.cover %}
+        <div class="article-cover"><img src="{{ note.cover.url }}" alt="{{ note.title }}"></div>
+      {% endif %}
+
+      <div class="rich-content">{{ note.content|safe }}</div>
+
+      <div class="article-actions">
+        <button class="react-btn like {% if liked %}active{% endif %}" data-react="like"
+                data-url="{% url 'api:note_like' note.pk %}" data-login="{% if user.is_authenticated %}1{% else %}0{% endif %}">
+          <svg viewBox="0 0 24 24" fill="{% if liked %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span>点赞</span><span class="count" data-count>{{ note.like_count }}</span>
+        </button>
+        <button class="react-btn fav {% if favorited %}active{% endif %}" data-react="favorite"
+                data-url="{% url 'api:note_favorite' note.pk %}" data-login="{% if user.is_authenticated %}1{% else %}0{% endif %}">
+          <svg viewBox="0 0 24 24" fill="{% if favorited %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4.6L5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1z"/></svg>
+          <span>收藏</span><span class="count" data-count>{{ note.favorite_count }}</span>
+        </button>
+        <button class="react-btn" data-copy-link>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7.5 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+          <span>复制链接</span>
+        </button>
+        <span class="action-note">最后编辑于 {{ note.updated|date:"n月j日 H:i" }}</span>
+      </div>
+
+      <section class="comments-section" id="comments">
+        <div class="comments-head">
+          <h2>讨论</h2>
+          <span>{{ comments|length }} 条评论</span>
+        </div>
+
+        {% if user.is_authenticated %}
+          <form class="comment-form" method="post" action="{% url 'notes:comment_create' note.pk %}">
+            {% csrf_token %}
+            <textarea name="content" maxlength="500" placeholder="写下你的想法、补充或疑问…" required></textarea>
+            <div class="comment-form-side">
+              <button type="submit" class="btn btn-primary btn-sm">发表评论</button>
+            </div>
+          </form>
+        {% else %}
+          <div class="comment-login-hint">
+            <a href="{% url 'accounts:login' %}?next={{ request.path }}">登录</a> 后即可参与讨论。
+          </div>
+        {% endif %}
+
+        <div class="comment-list">
+          {% for comment in comments %}
+            <div class="comment-item">
+              <span class="avatar avatar-sm" style="background:{{ comment.author.username|avatar_color }}">{{ comment.author.username|first_char }}</span>
+              <div class="comment-main">
+                <div class="comment-head">
+                  <strong>{{ comment.author.username }}</strong>
+                  <time>{{ comment.created|date:"n月j日 H:i" }}</time>
+                </div>
+                <p class="comment-body">{{ comment.content }}</p>
+              </div>
+            </div>
+          {% empty %}
+            <p style="color:var(--muted);font-size:12.5px;">还没有评论，来坐第一排。</p>
+          {% endfor %}
+        </div>
+      </section>
+    </article>
+
+    <aside class="article-aside">
+      <div class="aside-card author-card">
+        <span class="avatar avatar-lg" style="background:{{ note.author.username|avatar_color }}">{{ note.author.username|first_char }}</span>
+        <strong>{{ note.author.username }}</strong>
+        <p>已发布 {{ note.author.notes.count }} 篇笔记 · {{ note.author.date_joined|date:"Y年n月" }} 加入</p>
+        <a class="btn btn-ghost btn-sm" href="{% url 'notes:home' %}?q={{ note.author.username|urlencode }}">查看 TA 的笔记</a>
+      </div>
+
+      {% if related_notes %}
+        <div class="aside-card">
+          <h3>相关笔记</h3>
+          {% for item in related_notes %}
+            <a class="related-item" href="{% url 'notes:note_detail' item.pk %}">
+              <span class="related-thumb">
+                {% if item.cover %}<img src="{{ item.cover.url }}" alt="">{% else %}{{ item.title|first }}{% endif %}
+              </span>
+              <div>
+                <h4>{{ item.title }}</h4>
+                <span>{{ item.created|date:"n月j日" }} · {{ item.views }} 浏览</span>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if popular_tags %}
+        <div class="aside-card">
+          <h3>热门标签</h3>
+          <div class="mini-tags">
+            {% for tag in popular_tags %}
+              <a class="tag-chip" href="{% url 'notes:home' %}?tag={{ tag.id }}">{{ tag.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

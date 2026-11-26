@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}我的收藏{% endblock %}
+
+{% block content %}
+<div class="container list-page">
+  <div class="page-head">
+    <div>
+      <h1>我的收藏</h1>
+      <p>共 {{ favorites|length }} 篇 · 收藏是一种「稍后再读」的承诺。</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{% url 'notes:home' %}">去广场逛逛</a>
+  </div>
+
+  <div class="note-grid">
+    {% for fav in favorites %}
+      {% include "notes/_note_card.html" with note=fav.note %}
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon">🔖</div>
+        <h3>收藏夹还是空的</h3>
+        <p>在笔记详情页点击「收藏」，好内容就会留在这里。</p>
+        <a class="btn btn-primary" href="{% url 'notes:home' %}">去看看笔记</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

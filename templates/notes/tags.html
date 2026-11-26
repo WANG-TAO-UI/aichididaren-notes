@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}标签广场{% endblock %}
+
+{% block content %}
+<div class="container tags-page">
+  <div class="page-head">
+    <div>
+      <h1>标签广场</h1>
+      <p>{{ tags|length }} 个标签 · 按知识主题把笔记串成一张网。</p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{% url 'notes:note_create' %}">写笔记</a>
+  </div>
+
+  <div class="tags-grid">
+    {% for tag in tags %}
+      <a class="tag-card" href="{% url 'notes:home' %}?tag={{ tag.id }}">
+        <span class="hash">TAG · {{ tag.id|stringformat:"02d" }}</span>
+        <h3>{{ tag.name }}</h3>
+        <p>{{ tag.description|default:"同学们在这个标签下整理的学习内容。" }}</p>
+        <span class="tag-foot"><span>{{ tag.cnt }} 篇笔记</span><span>浏览 →</span></span>
+      </a>
+    {% empty %}
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="empty-icon">🏷️</div>
+        <h3>还没有标签</h3>
+        <p>写笔记时随手打上标签，这里就会自动出现。</p>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

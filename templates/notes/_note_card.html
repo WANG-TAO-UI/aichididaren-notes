@@ -1,0 +1,36 @@
+{% load note_extras %}
+<article class="note-card">
+  <a class="card-cover" href="{% url 'notes:note_detail' note.pk %}" aria-label="{{ note.title }}">
+    {% if note.cover %}
+      <img src="{{ note.cover.url }}" alt="{{ note.title }}" loading="lazy">
+    {% else %}
+      <div class="cover-fallback">
+        <span>{{ note.title|first }}</span>
+        <em>STUDY NOTE</em>
+      </div>
+    {% endif %}
+  </a>
+  <div class="card-body">
+    <div class="card-tags">
+      {% for tag in note.tags.all|slice:":3" %}
+        <a href="{% url 'notes:home' %}?tag={{ tag.id }}"># {{ tag.name }}</a>
+      {% endfor %}
+    </div>
+    <h3 class="card-title"><a href="{% url 'notes:note_detail' note.pk %}">{{ note.title }}</a></h3>
+    <p class="card-summary">{{ note.summary }}</p>
+    <div class="card-meta">
+      <span class="avatar avatar-sm" style="background:{{ note.author.username|avatar_color }}">{{ note.author.username|first_char }}</span>
+      <span class="author-name">{{ note.author.username }}</span>
+      <time>{{ note.created|date:"n月j日" }}</time>
+      <span class="spacer"></span>
+      <span class="meta-item" title="点赞">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        {{ note.like_count }}
+      </span>
+      <span class="meta-item" title="浏览">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+        {{ note.views }}
+      </span>
+    </div>
+  </div>
+</article>

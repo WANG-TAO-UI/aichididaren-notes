@@ -1,0 +1,151 @@
+{% load static note_extras %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default:"拾光笔记" }}{% endblock %} · 拾光笔记</title>
+  <meta name="description" content="学习笔记分享平台：富文本笔记、标签归类、收藏点赞，让认真整理的知识被更多人看见。">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1795431936">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="{% url 'notes:home' %}">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>
+            <path d="M4 5.5v15"/><path d="M8 7h7M8 10.5h9"/>
+          </svg>
+        </span>
+        <span class="brand-text">拾光笔记<small>Study Notes</small></span>
+      </a>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="{% url 'notes:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">笔记广场</a>
+        <a href="{% url 'notes:tags' %}" class="{% if request.resolver_match.url_name == 'tags' %}active{% endif %}">标签广场</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'notes:my_notes' %}" class="{% if request.resolver_match.url_name == 'my_notes' %}active{% endif %}">我的笔记</a>
+          <a href="{% url 'notes:favorites' %}" class="{% if request.resolver_match.url_name == 'favorites' %}active{% endif %}">我的收藏</a>
+        {% endif %}
+        {% if user.is_staff %}
+          <a href="{% url 'notes:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">管理后台</a>
+        {% endif %}
+        <a href="{% url 'notes:api_docs' %}" class="{% if request.resolver_match.url_name == 'api_docs' %}active{% endif %}">开放接口</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="切换暗色模式" title="切换暗色模式">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        {% if user.is_authenticated %}
+          <a class="btn btn-primary btn-sm desktop-only" href="{% url 'notes:note_create' %}">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            写笔记
+          </a>
+          <details class="user-dropdown">
+            <summary>
+              <span class="avatar avatar-sm" style="background:{{ user.username|avatar_color }}">{{ user.username|first_char }}</span>
+            </summary>
+            <div class="dropdown-panel">
+              <div class="dropdown-head">
+                <strong>{{ user.username }}</strong>
+                <span>{% if user.is_staff %}管理员{% else %}普通用户{% endif %}</span>
+              </div>
+              <a href="{% url 'notes:profile' %}">个人中心</a>
+              <a href="{% url 'notes:my_notes' %}">我的笔记</a>
+              <a href="{% url 'notes:favorites' %}">我的收藏</a>
+              {% if user.is_staff %}<a href="{% url 'notes:dashboard' %}">管理后台</a>{% endif %}
+              <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button type="submit">退出登录</button>
+              </form>
+            </div>
+          </details>
+        {% else %}
+          <a class="btn btn-ghost desktop-only" href="{% url 'accounts:login' %}">登录</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">免费注册</a>
+        {% endif %}
+        <button class="nav-toggle" id="navToggle" aria-label="展开菜单">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="toast-stack" id="toastStack">
+      {% for message in messages %}
+        <div class="toast toast-{{ message.tags|default:'info' }}">
+          <span class="toast-dot"></span>
+          <span>{{ message }}</span>
+          <button type="button" class="toast-close" aria-label="关闭">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 5.5v15"/>
+          </svg>
+        </span>
+        <div>
+          <strong>拾光笔记</strong>
+          <p>《Web编程技术》课程大作业 · 学习笔记分享平台</p>
+        </div>
+      </div>
+      <div class="footer-stats">
+        <span><b>{{ stat_note_count }}</b> 篇笔记</span>
+        <span><b>{{ stat_user_count }}</b> 位同学</span>
+        <span><b>{{ stat_tag_count }}</b> 个标签</span>
+      </div>
+      <div class="footer-links">
+        <a href="{% url 'notes:api_docs' %}">REST API</a>
+        <a href="{% url 'notes:tags' %}">标签广场</a>
+        <a href="/admin/">Django Admin</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Django {{ "6" }}.x · SQLite · Nginx + waitress 部署</span>
+      <span>© {% now "Y" %} Study Notes</span>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/app.js' %}?v=1795425251"></script>
+  {% block scripts %}{% endblock %}
+  <script>
+    (function() {
+      var STORAGE_KEY = "studynotes_theme";
+      var html = document.documentElement;
+      var saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        html.setAttribute("data-theme", "dark");
+      }
+      document.addEventListener("DOMContentLoaded", function() {
+        var btn = document.getElementById("themeToggle");
+        if (!btn) return;
+        btn.addEventListener("click", function() {
+          var isDark = html.getAttribute("data-theme") === "dark";
+          if (isDark) {
+            html.removeAttribute("data-theme");
+            localStorage.setItem(STORAGE_KEY, "light");
+          } else {
+            html.setAttribute("data-theme", "dark");
+            localStorage.setItem(STORAGE_KEY, "dark");
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

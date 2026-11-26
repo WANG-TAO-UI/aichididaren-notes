@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}我的笔记{% endblock %}
+
+{% block content %}
+<div class="container list-page">
+  <div class="page-head">
+    <div>
+      <h1>我的笔记</h1>
+      <p>共 {{ notes|length }} 篇 · 每一次整理，都是给自己留下的复习线索。</p>
+    </div>
+    <a class="btn btn-primary btn-sm" href="{% url 'notes:note_create' %}">写新笔记</a>
+  </div>
+
+  <div class="note-rows">
+    {% for note in notes %}
+      <div class="note-row">
+        <a class="note-row-thumb" href="{% url 'notes:note_detail' note.pk %}">
+          {% if note.cover %}<img src="{{ note.cover.url }}" alt="">{% else %}{{ note.title|first }}{% endif %}
+        </a>
+        <div class="note-row-main">
+          <div class="note-row-tags">
+            {% for tag in note.tags.all %}<span># {{ tag.name }}</span>{% endfor %}
+          </div>
+          <h3><a href="{% url 'notes:note_detail' note.pk %}">{{ note.title }}</a></h3>
+          <div class="row-meta">
+            <span>{{ note.created|date:"Y年n月j日" }}</span>
+            <span>{{ note.views }} 浏览</span>
+            <span>{{ note.likes_cnt }} 点赞</span>
+            <span>{{ note.favs_cnt }} 收藏</span>
+            <span>{{ note.word_count }} 字</span>
+          </div>
+        </div>
+        <div class="note-row-actions">
+          <a href="{% url 'notes:note_detail' note.pk %}">查看</a>
+          <a href="{% url 'notes:note_edit' note.pk %}">编辑</a>
+          <form method="post" action="{% url 'notes:note_delete' note.pk %}" data-confirm="确定删除《{{ note.title }}》吗？">
+            {% csrf_token %}
+            <button type="submit" class="danger">删除</button>
+          </form>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty-state">
+        <div class="empty-icon">📓</div>
+        <h3>还没有自己的笔记</h3>
+        <p>把课上的一张思维导图、一段代码或一次错题整理，写成第一篇。</p>
+        <a class="btn btn-primary" href="{% url 'notes:note_create' %}">写第一篇笔记</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

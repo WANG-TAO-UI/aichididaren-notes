@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load note_extras %}
+
+{% block title %}个人中心{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+  <div class="profile-banner"></div>
+  <div class="container">
+    <div class="profile-card">
+      <div class="profile-main">
+        <span class="avatar" style="background:{{ profile_user.username|avatar_color }}">{{ profile_user.username|first_char }}</span>
+        <div class="profile-id">
+          <h1>{{ profile_user.username }}
+            <span class="profile-role">{% if profile_user.is_staff %}管理员{% else %}普通用户{% endif %}</span>
+          </h1>
+          <p>{{ profile_user.email|default:"还没有填写邮箱" }} · {{ profile_user.date_joined|date:"Y年n月j日" }} 加入</p>
+        </div>
+        <div class="profile-actions">
+          <a class="btn btn-ghost btn-sm" href="{% url 'notes:my_notes' %}">管理我的笔记</a>
+          <a class="btn btn-primary btn-sm" href="{% url 'notes:note_create' %}">写笔记</a>
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div><strong>{{ my_note_count }}</strong><span>发布笔记</span></div>
+        <div><strong>{{ received_likes }}</strong><span>收到的点赞</span></div>
+        <div><strong>{{ received_favorites }}</strong><span>被收藏次数</span></div>
+        <div><strong>{{ profile_user.comments.count }}</strong><span>发表的评论</span></div>
+      </div>
+    </div>
+
+    <div class="profile-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>最近发布</h2>
+          <a href="{% url 'notes:my_notes' %}">全部笔记 →</a>
+        </div>
+        {% for note in recent_notes %}
+          <div class="profile-note">
+            <a href="{% url 'notes:note_detail' note.pk %}">{{ note.title }}</a>
+            <time>{{ note.created|date:"n月j日" }}</time>
+          </div>
+        {% empty %}
+          <p style="color:var(--muted);font-size:12.5px;">还没有笔记，<a href="{% url 'notes:note_create' %}" style="color:var(--accent);">去写第一篇</a>。</p>
+        {% endfor %}
+
+        <div class="panel-head" style="margin-top:26px;">
+          <h2>常用标签</h2>
+        </div>
+        <div class="mini-tags">
+          {% for tag in my_tags %}
+            <a class="tag-chip" href="{% url 'notes:home' %}?tag={{ tag.id }}">{{ tag.name }} <span style="opacity:.6">{{ tag.cnt }}</span></a>
+          {% empty %}
+            <span style="color:var(--muted);font-size:12px;">发布带标签的笔记后，这里会汇总你的知识主题。</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>账号资料</h2></div>
+        <form method="post" class="side-form">
+          {% csrf_token %}
+          <div>
+            <label class="field-label" for="email">邮箱</label>
+            <input class="field-input" type="email" id="email" name="email" value="{{ profile_user.email }}" placeholder="you@example.com">
+          </div>
+          <div>
+            <label class="field-label">用户名</label>
+            <input class="field-input" type="text" value="{{ profile_user.username }}" disabled>
+          </div>
+          <div>
+            <label class="field-label">账号角色</label>
+            <input class="field-input" type="text" value="{% if profile_user.is_staff %}管理员（可进入管理后台）{% else %}普通用户（可发布/收藏/评论）{% endif %}" disabled>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">保存资料</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

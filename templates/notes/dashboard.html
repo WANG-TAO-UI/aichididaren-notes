@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load note_extras %}
+
+{% block title %}管理后台{% endblock %}
+
+{% block content %}
+<div class="container admin-page">
+  <div class="admin-head">
+    <div>
+      <h1>管理后台</h1>
+      <p>仅管理员可见：审核内容、维护标签、管理用户状态。</p>
+    </div>
+    <span class="admin-badge">● 当前身份：管理员 {{ user.username }}</span>
+  </div>
+
+  <div class="admin-stats">
+    <div class="admin-stat"><span>注册用户</span><strong>{{ stats.users }}</strong></div>
+    <div class="admin-stat"><span>笔记总量</span><strong>{{ stats.notes }}</strong></div>
+    <div class="admin-stat"><span>评论</span><strong>{{ stats.comments }}</strong></div>
+    <div class="admin-stat"><span>标签</span><strong>{{ stats.tags }}</strong></div>
+    <div class="admin-stat"><span>点赞</span><strong>{{ stats.likes }}</strong></div>
+    <div class="admin-stat"><span>收藏</span><strong>{{ stats.favorites }}</strong></div>
+    <div class="admin-stat"><span>累计浏览</span><strong>{{ stats.views }}</strong></div>
+    <div class="admin-stat"><span>Django Admin</span><strong style="font-size:16px;"><a href="/admin/" style="color:var(--accent);">进入 →</a></strong></div>
+  </div>
+
+  <div class="admin-grid">
+    <div>
+      <div class="admin-panel">
+        <div class="admin-panel-head">
+          <h2>最近的笔记</h2>
+          <span>共 {{ stats.notes }} 篇</span>
+        </div>
+        <table class="admin-table">
+          <thead><tr><th>标题</th><th>作者</th><th>标签</th><th>浏览</th><th>发布</th><th>操作</th></tr></thead>
+          <tbody>
+            {% for note in recent_notes %}
+              <tr>
+                <td><a href="{% url 'notes:note_detail' note.pk %}">{{ note.title|truncatechars:28 }}</a></td>
+                <td>{{ note.author.username }}</td>
+                <td class="muted">{% for tag in note.tags.all|slice:":2" %}#{{ tag.name }} {% endfor %}</td>
+                <td class="muted">{{ note.views }}</td>
+                <td class="muted">{{ note.created|date:"n月j日" }}</td>
+                <td>
+                  <div class="admin-actions">
+                    <a href="{% url 'notes:note_edit' note.pk %}">编辑</a>
+                    <form method="post" data-confirm="删除《{{ note.title }}》？">
+                      {% csrf_token %}
+                      <input type="hidden" name="action" value="delete_note">
+                      <input type="hidden" name="note_id" value="{{ note.pk }}">
+                      <button type="submit" class="danger">删除</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="muted">暂无笔记</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="admin-panel">
+        <div class="admin-panel-head"><h2>用户管理</h2><span>共 {{ stats.users }} 人</span></div>
+        <table class="admin-table">
+          <thead><tr><th>用户名</th><th>角色</th><th>笔记</th><th>注册时间</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+              <tr>
+                <td><a href="{% url 'notes:home' %}?q={{ u.username|urlencode }}">{{ u.username }}</a></td>
+                <td class="muted">{% if u.is_staff %}管理员{% else %}普通用户{% endif %}</td>
+                <td class="muted">{{ u.note_cnt }}</td>
+                <td class="muted">{{ u.date_joined|date:"Y-m-d" }}</td>
+                <td><span class="status {% if not u.is_active %}off{% endif %}">{{ u.is_active|yesno:"正常,已禁用" }}</span></td>
+                <td>
+                  <div class="admin-actions">
+                    {% if u.pk != user.pk %}
+                      <form method="post" data-confirm="确定切换 {{ u.username }} 的启用状态？">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="toggle_user">
+                        <input type="hidden" name="user_id" value="{{ u.pk }}">
+                        <button type="submit">{% if u.is_active %}禁用{% else %}启用{% endif %}</button>
+                      </form>
+                    {% else %}
+                      <span class="muted">当前账号</span>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="admin-panel">
+        <div class="admin-panel-head"><h2>标签维护</h2><span>{{ stats.tags }} 个</span></div>
+        <div class="tag-admin-list">
+          {% for tag in tags %}
+            <span class="tag-admin-item">
+              <b>#{{ tag.name }}</b><span>{{ tag.cnt }}</span>
+              <form method="post" data-confirm="删除标签「{{ tag.name }}」？相关笔记不会被删除。">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_tag">
+                <input type="hidden" name="tag_id" value="{{ tag.pk }}">
+                <button type="submit" title="删除">×</button>
+              </form>
+            </span>
+          {% empty %}
+            <span class="muted" style="font-size:11.5px;">还没有标签</span>
+          {% endfor %}
+        </div>
+        <form class="add-tag-form" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_tag">
+          <input type="text" name="name" maxlength="30" placeholder="标签名" required>
+          <input type="text" name="description" maxlength="120" placeholder="一句话说明（可选）">
+          <button type="submit">新增</button>
+        </form>
+      </div>
+
+      <div class="admin-panel">
+        <div class="admin-panel-head"><h2>权限说明</h2></div>
+        <div style="padding:18px 20px;font-size:12px;color:var(--muted);line-height:1.9;">
+          <p style="margin:0 0 10px;"><b style="color:var(--ink-soft);">普通用户</b>：注册登录、发布/编辑自己的笔记、点赞、收藏、评论。</p>
+          <p style="margin:0 0 10px;"><b style="color:var(--ink-soft);">管理员</b>（is_staff）：拥有普通用户全部权限，并可进入本后台删除任意笔记、维护标签、禁用违规账号。</p>
+          <p style="margin:0;">权限判断集中在视图层：<code style="font-family:var(--mono);font-size:11px;">staff_required</code> 装饰器与 <code style="font-family:var(--mono);font-size:11px;">can_manage()</code> 函数。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

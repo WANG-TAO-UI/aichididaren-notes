@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}没有访问权限{% endblock %}
+
+{% block content %}
+<div class="container error-page">
+  <div class="code">403</div>
+  <h1>这块内容需要更高的权限</h1>
+  <p>当前账号是普通用户。管理后台只有管理员（is_staff）可以进入。</p>
+  <a class="btn btn-primary" href="{% url 'notes:home' %}">回到笔记广场</a>
+</div>
+{% endblock %}
